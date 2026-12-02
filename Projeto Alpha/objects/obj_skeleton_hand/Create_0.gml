@@ -20,13 +20,9 @@ max_height = sprite_height;
 flash_timer = 0;
 
 
-// O dano ao jogador é controlado diretamente pela mão
+// O dano ao jogador é aplicado direto no Step da mão (ver HandState.ACTIVE),
+// então o contato do jogador não precisa (e não deve) causar dano também
 can_damage_player = function()
 {
     return false;
-}
-// A mão só machuca quando está totalmente levantada
-can_damage_player = function()
-{
-    return hand_state == HandState.ACTIVE;
 }

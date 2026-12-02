@@ -29,8 +29,21 @@ switch (hand_state)
 
         break;
 
-    // Totalmente levantada
+    // Totalmente levantada: machuca o jogador que estiver na área dela
     case HandState.ACTIVE:
+
+        // Área da mão: da largura do sprite até a altura visível acima do chão
+        var _player = collision_rectangle(
+            x - sprite_width / 2, y - visible_height,
+            x + sprite_width / 2, y,
+            obj_player, false, true
+        );
+
+        // Logo depois de um pogo o jogador está protegido, senão o próprio quique machucaria
+        if (_player != noone && _player.pogo_contact_timer <= 0)
+        {
+            _player.take_damage(damage, x);
+        }
 
         timer -= 1;
 

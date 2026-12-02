@@ -30,7 +30,7 @@
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
-    "IDEVersion":"2026.1.0.27",
+    "IDEVersion":"2026.1.1.34",
   },
   "name":"Projeto Alpha",
   "resources":[
@@ -104,6 +104,7 @@
     {"id":{"name":"spr_menu_background","path":"sprites/spr_menu_background/spr_menu_background.yy",},},
     {"id":{"name":"spr_necro_cast","path":"sprites/spr_necro_cast/spr_necro_cast.yy",},},
     {"id":{"name":"spr_necro_idle","path":"sprites/spr_necro_idle/spr_necro_idle.yy",},},
+    {"id":{"name":"spr_necro_summon","path":"sprites/spr_necro_summon/spr_necro_summon.yy",},},
     {"id":{"name":"spr_necro_teleport_in","path":"sprites/spr_necro_teleport_in/spr_necro_teleport_in.yy",},},
     {"id":{"name":"spr_necro_teleport_out","path":"sprites/spr_necro_teleport_out/spr_necro_teleport_out.yy",},},
     {"id":{"name":"spr_plataform_mask","path":"sprites/spr_plataform_mask/spr_plataform_mask.yy",},},

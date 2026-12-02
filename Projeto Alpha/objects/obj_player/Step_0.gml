@@ -63,3 +63,15 @@ if (GM_build_type == "run" && keyboard_check_pressed(ord("P")))
     restore_potions();
     restore_mana();
 }
+
+// Atualiza o tempo de proteção após o pogo
+if (pogo_contact_timer > 0)
+{
+    pogo_contact_timer -= 1;
+}
+
+// Debug: vai direto para a sala do chefe (B)
+if (GM_build_type == "run" && keyboard_check_pressed(ord("B")))
+{
+    room_goto(RoomBoss);
+}
