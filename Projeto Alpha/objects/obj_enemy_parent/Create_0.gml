@@ -21,6 +21,7 @@ attack_cooldown = 0;
 
 // --- Dano ---
 damage = 0;                // Dano por contato no jogador
+gives_mana = true;         // Golpe nele devolve mana ao jogador?
 hurt_duration = 10;        // Frames de stun ao levar um golpe
 hurt_timer = 0;
 knockback_x = 0;

@@ -2,9 +2,7 @@
 x += direction_x * move_speed;
 
 // Verifica colisão com o jogador
-var _player = collision_circle(
-    x, y, radius, obj_player, false, true
-);
+var _player = collision_circle(x, y, radius, obj_player, false, true);
 
 if (_player != noone)
 {
@@ -13,8 +11,9 @@ if (_player != noone)
     exit;
 }
 
-// Destrói ao atingir uma parede
-if (place_meeting(x, y, COLLISION_OBJECT))
+// Destrói ao atingir uma parede ou o chão
+// (collision_circle não depende de sprite, então não precisa de máscara)
+if (collision_circle(x, y, radius, COLLISION_OBJECT, false, true) != noone)
 {
     instance_destroy();
     exit;

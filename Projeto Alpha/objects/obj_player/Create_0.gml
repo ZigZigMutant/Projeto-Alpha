@@ -305,10 +305,9 @@ cancel_sword = function()
 }
 
 // Chamada pela espada quando ela acerta um inimigo
-// Chamada pela espada quando ela acerta um inimigo
-on_sword_hit = function(_attack_dir)
+on_sword_hit = function(_attack_dir, _gives_mana = true)
 {
-    gain_mana(mana_gain_on_hit);
+    if (_gives_mana) gain_mana(mana_gain_on_hit);
 
     // Pogo: impulso vertical ao acertar um inimigo
     if (_attack_dir == AttackDirection.DOWN)
@@ -323,7 +322,6 @@ on_sword_hit = function(_attack_dir)
         pogo_contact_timer = pogo_contact_duration;
     }
 }
-
 handle_attack_input = function()
 {
     if (input.melee_pressed)
@@ -416,13 +414,24 @@ handle_contact_damage = function()
     // Proteção temporária após executar um pogo
     if (pogo_contact_timer > 0) return;
 
-    var _enemy = instance_place(x, y, obj_enemy_parent);
+    // Lista TODOS os inimigos encostando (instance_place devolve só um)
+    var _touching = ds_list_create();
+    instance_place_list(x, y, obj_enemy_parent, _touching, false);
 
-    // Só causa dano se existir um inimigo e ele puder ferir o jogador
-    if (_enemy != noone && _enemy.can_damage_player())
+    for (var _i = 0; _i < ds_list_size(_touching); _i += 1)
     {
-        take_damage(_enemy.damage, _enemy.x);
+        var _enemy = _touching[| _i];
+
+        // O primeiro que puder ferir causa o dano
+        if (_enemy.can_damage_player())
+        {
+            take_damage(_enemy.damage, _enemy.x);
+            break;
+        }
     }
+
+    // A lista precisa ser destruída para não vazar memória
+    ds_list_destroy(_touching);
 }
 
 // Aplica dano, empurrão e invencibilidade temporária

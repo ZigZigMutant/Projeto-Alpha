@@ -14,7 +14,12 @@ hp_trail_delay = 0;
 damage = 25;
 
 // --- Estado ---
-state = BossState.IDLE;
+state = BossState.WAITING;
+
+// --- Início da luta ---
+intro_delay = 90;
+intro_timer = intro_delay;
+fight_started = false;
 
 // --- Ataque especial de invocação ---
 special_attack_triggered = false;
@@ -34,11 +39,40 @@ teleport_duration = 25;
 appear_duration = 20;
 phase_timer = 0;
 
+// --- Escolha do ataque (sacola embaralhada: nunca repete mais de 2 vezes seguidas) ---
+current_attack = BossAttack.PROJECTILES;
+attack_bag = [];
+
 // --- Ataque de projéteis ---
 attack_timer = 30;
 attack_phase = 0;
 projectile_delay = 35;
 projectile_timer = 0;
+
+// Padrões de tiros: altura de cada disparo acima do chão
+// 20 = baixo (o jogador precisa pular), 100 = alto (o jogador não pode pular)
+shot_patterns = [[20, 100], [100, 20], [20, 20]];
+shot_pattern = 0;
+last_shot_pattern = -1;
+
+// --- Telégrafo (aviso antes do tiro) ---
+telegraph_duration = 20;
+is_telegraphing = false;
+
+// --- Ataque das mãos de esqueleto ---
+// Duração total = aviso (60) + subida (10) + ativas (90) + descida (15) + folga
+hands_cast_duration = 190;
+hands_timer = 0;
+hands_first_x = 48;
+hands_last_x = room_width - 48;
+hands_spacing = 32;
+
+// --- Canalização (janela de vulnerabilidade) ---
+cycles_before_channel = 3;
+attack_cycles = 0;
+channel_duration = 180;
+channel_timer = 0;
+channel_damage_multiplier = 2;
 
 // --- Efeitos ---
 flash_timer = 0;
@@ -51,16 +85,20 @@ bar_height = 8;
 bar_margin_bottom = 22;
 
 
-// O chefe só causa dano por contato enquanto estiver vivo
+// O chefe só causa dano por contato enquanto estiver atacando
+// (durante a canalização o contato é seguro, para a janela ser justa)
 can_damage_player = function()
 {
     return state == BossState.IDLE;
 }
 
-// O chefe não recebe stun nem empurrão
+// O chefe só recebe dano atacando ou canalizando, e não sofre empurrão
 take_hit = function(_amount, _source_x = undefined)
 {
-    if (state != BossState.IDLE) return false;
+    if (state != BossState.IDLE && state != BossState.CHANNELING) return false;
+
+    // Canalizando, o chefe está desprotegido
+    if (state == BossState.CHANNELING) _amount *= channel_damage_multiplier;
 
     hp = max(hp - _amount, 0);
     flash_timer = 4;
@@ -82,15 +120,129 @@ face_player = function()
 }
 
 
+// Tira o próximo ataque da sacola; quando ela esvazia, enche e embaralha de novo
+pick_next_attack = function()
+{
+    if (array_length(attack_bag) == 0)
+    {
+        attack_bag = [BossAttack.PROJECTILES, BossAttack.HANDS];
+
+        // Embaralha (Fisher-Yates): troca cada posição com uma sorteada antes dela
+        for (var _i = array_length(attack_bag) - 1; _i > 0; _i -= 1)
+        {
+            var _j = irandom(_i);
+            var _temp = attack_bag[_i];
+            attack_bag[_i] = attack_bag[_j];
+            attack_bag[_j] = _temp;
+        }
+    }
+
+    return array_pop(attack_bag);
+}
+
+
+// Sorteia um padrão de tiros diferente do último
+pick_shot_pattern = function()
+{
+    var _new_pattern = last_shot_pattern;
+
+    while (_new_pattern == last_shot_pattern)
+    {
+        _new_pattern = irandom(array_length(shot_patterns) - 1);
+    }
+
+    shot_pattern = _new_pattern;
+    last_shot_pattern = _new_pattern;
+}
+
+
+// Dispara o projétil número _shot_index (0 ou 1) do padrão atual
+fire_shot = function(_shot_index)
+{
+    if (!instance_exists(obj_player)) return;
+
+    var _direction = sign(obj_player.x - x);
+    if (_direction == 0) _direction = image_xscale;
+
+    var _height = shot_patterns[shot_pattern][_shot_index];
+
+    var _shot = instance_create_layer(x + _direction * 32, y - _height, layer, obj_necro_projectile);
+    _shot.direction_x = _direction;
+}
+
+
+// Cria uma fileira de mãos cobrindo todo o chão da arena
+spawn_hands = function()
+{
+    for (var _x = hands_first_x; _x <= hands_last_x; _x += hands_spacing)
+    {
+        instance_create_layer(_x, special_ground_y, layer, obj_skeleton_hand);
+    }
+}
+
+
+// Reinicia os tempos e sorteia o próximo ataque e o padrão de tiros
+start_attack_cycle = function()
+{
+    teleport_timer = 150;
+    attack_timer = 30;
+    attack_phase = 0;
+    current_attack = pick_next_attack();
+    pick_shot_pattern();
+}
+
+
+// Começa um novo ataque (usado ao reaparecer e ao terminar a invocação)
+begin_attack = function()
+{
+    start_attack_cycle();
+
+    if (current_attack == BossAttack.HANDS)
+    {
+        state = BossState.HANDS;
+        hands_timer = hands_cast_duration;
+        spawn_hands();
+    }
+    else
+    {
+        state = BossState.IDLE;
+    }
+}
+
+
+// Começa a sumir depois de um ataque (conta um ciclo para a canalização)
+start_vanish = function()
+{
+    attack_cycles += 1;
+    state = BossState.HIDDEN;
+    phase_timer = teleport_duration;
+}
+
+// Começa a fase de invocação (usada no início da luta e aos 50% de vida)
+start_summon_phase = function()
+{
+    state = BossState.SPECIAL_ASCENDING;
+
+    // Zera as invocações anteriores, senão a segunda vez pularia a criação
+    summoned_enemy_1 = noone;
+    summoned_enemy_2 = noone;
+    summoned_enemy_3 = noone;
+}
+
+// Decide se o chefe deve brilhar avisando o próximo tiro
+update_telegraph = function()
+{
+    is_telegraphing = state == BossState.IDLE
+        && ((attack_phase == 0 && attack_timer <= telegraph_duration)
+        ||  (attack_phase == 1 && projectile_timer <= telegraph_duration));
+}
+
+
 // Inicia a morte do chefe
 start_death = function()
 {
     state = BossState.DEAD;
-	// --- Teletransporte ---
-teleport_timer = 90;
-teleport_duration = 25;
-appear_duration = 20;
-phase_timer = 0;
+    is_telegraphing = false;
     death_timer = death_duration;
 }
 
@@ -121,3 +273,6 @@ update_effects = function()
 }
 
 image_yscale = 1.4;
+
+// O primeiro ataque é sempre de projéteis; só sorteia o padrão
+pick_shot_pattern();

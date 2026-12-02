@@ -1,75 +1,61 @@
+// O ataque especial é liberado ao chegar em 50% da vida (vale em qualquer estado vivo)
+if (state != BossState.DEAD && hp <= hp_max * 0.5)
+{
+    special_attack_triggered = true;
+}
 
- // Comportamento do chefe de acordo com seu estado
+// Comportamento do chefe de acordo com seu estado
 switch (state)
 {
     // ==========================================
-    // ESTADO: IDLE
+    // ESTADO: WAITING (antes da luta começar)
+    // ==========================================
+    case BossState.WAITING:
+
+        face_player();
+
+        intro_timer -= 1;
+
+        // Quando o tempo acaba a luta começa com a primeira invocação
+        if (intro_timer <= 0)
+        {
+            fight_started = true;
+            start_summon_phase();
+        }
+
+        break;
+
+
+    // ==========================================
+    // ESTADO: IDLE (ataca com projéteis)
     // ==========================================
     case BossState.IDLE:
 
         face_player();
-		
-		// Verifica se o chefe atingiu 50% da vida
-		if (hp <= hp_max * 0.5)
-		{
-			special_attack_triggered = true;
-		}
 
         // Controla o tempo até desaparecer
         teleport_timer -= 1;
 
-        // Fase 0: prepara e dispara o primeiro projétil
+        // Fase 0: espera e dispara o primeiro projétil
         if (attack_phase == 0)
         {
             attack_timer -= 1;
 
-            if (attack_timer <= 0 && instance_exists(obj_player))
+            if (attack_timer <= 0)
             {
-                var _direction = sign(obj_player.x - x);
-
-                if (_direction == 0)
-                    _direction = image_xscale;
-
-                // Primeiro disparo: altura fixa
-                var _shot = instance_create_layer(
-                    x + _direction * 32,
-                    y - 20,
-                    layer,
-                    obj_necro_projectile
-                );
-
-                _shot.direction_x = _direction;
-
+                fire_shot(0);
                 attack_phase = 1;
                 projectile_timer = projectile_delay;
             }
         }
-
         // Fase 1: espera e dispara o segundo projétil
         else if (attack_phase == 1)
         {
             projectile_timer -= 1;
 
-            if (projectile_timer <= 0 && instance_exists(obj_player))
+            if (projectile_timer <= 0)
             {
-                var _direction = sign(obj_player.x - x);
-
-                if (_direction == 0)
-                    _direction = image_xscale;
-
-                // Segundo disparo: mira na altura atual do 
-					var _shot_y = y - 100;
-
-                var _shot = instance_create_layer(
-                    x + _direction * 32,
-                    _shot_y,
-                    layer,
-                    obj_necro_projectile
-                );
-
-                _shot.direction_x = _direction;
-
-                // Os dois disparos foram realizados
+                fire_shot(1);
                 attack_phase = 2;
             }
         }
@@ -77,15 +63,14 @@ switch (state)
         // Desaparece quando o tempo acaba
         if (teleport_timer <= 0)
         {
-            state = BossState.HIDDEN;
-            phase_timer = teleport_duration;
+            start_vanish();
         }
 
         break;
 
 
     // ==========================================
-    // ESTADO: HIDDEN
+    // ESTADO: HIDDEN (some, teletransporta e decide o que vem depois)
     // ==========================================
     case BossState.HIDDEN:
 
@@ -102,45 +87,84 @@ switch (state)
             else
                 x = 128;
 
-            // Verifica se o ataque especial está liberado
-			if (special_attack_triggered && !special_attack_started)
-			{
-		    special_attack_started = true;
-		   state = BossState.SPECIAL_ASCENDING;
-	   image_alpha = 1;
-		}
-		else
-		{
-    state = BossState.APPEARING;
-    phase_timer = appear_duration;
-    image_alpha = 0;
-		}
+            if (special_attack_triggered && !special_attack_started)
+            {
+                // Prioridade 1: ataque especial de invocação
+                special_attack_started = true;
+                start_summon_phase();
+                image_alpha = 1;
+            }
+            else if (attack_cycles >= cycles_before_channel)
+            {
+                // Prioridade 2: janela de vulnerabilidade
+                attack_cycles = 0;
+                state = BossState.CHANNELING;
+                channel_timer = channel_duration;
+                image_alpha = 1;
+            }
+            else
+            {
+                // Caso normal: reaparece para atacar
+                state = BossState.APPEARING;
+                phase_timer = appear_duration;
+                image_alpha = 0;
+            }
         }
 
         break;
 
 
     // ==========================================
-    // ESTADO: APPEARING
+    // ESTADO: APPEARING (reaparece gradualmente)
     // ==========================================
     case BossState.APPEARING:
 
         face_player();
 
         phase_timer -= 1;
-
-        // Reaparece gradualmente
         image_alpha = 1 - (phase_timer / appear_duration);
 
         if (phase_timer <= 0)
         {
             image_alpha = 1;
-            state = BossState.IDLE;
+            begin_attack();
+        }
 
-            // Reinicia os tempos para o próximo ciclo
-            teleport_timer = 150;
-            attack_timer = 30;
-            attack_phase = 0;
+        break;
+
+
+    // ==========================================
+    // ESTADO: CHANNELING (parado e vulnerável)
+    // ==========================================
+    case BossState.CHANNELING:
+
+        face_player();
+
+        channel_timer -= 1;
+
+        // Quando acaba, some e teletransporta de novo
+        if (channel_timer <= 0)
+        {
+            state = BossState.HIDDEN;
+            phase_timer = teleport_duration;
+        }
+
+        break;
+
+
+    // ==========================================
+    // ESTADO: HANDS (conjura as mãos e espera elas passarem)
+    // ==========================================
+    case BossState.HANDS:
+
+        face_player();
+
+        hands_timer -= 1;
+
+        // As mãos cuidam de si mesmas; o chefe só espera e depois some
+        if (hands_timer <= 0)
+        {
+            start_vanish();
         }
 
         break;
@@ -175,7 +199,9 @@ switch (state)
         }
 
         break;
-		    // ==========================================
+
+
+    // ==========================================
     // ESTADO: SPECIAL_CARNICAL
     // ==========================================
     case BossState.SPECIAL_CARNICAL:
@@ -194,12 +220,7 @@ switch (state)
                 );
             }
 
-			summoned_enemy_1 = instance_create_layer(
-			  _spawn_x,
-			  200,
-			   layer,
-			   obj_carnical
-			);
+            summoned_enemy_1 = instance_create_layer(_spawn_x, 200, layer, obj_carnical);
         }
         // Aguarda o carniçal ser derrotado
         else if (!instance_exists(summoned_enemy_1))
@@ -209,63 +230,47 @@ switch (state)
         }
 
         break;
-		        // ==========================================
+
+
+    // ==========================================
     // ESTADO: SPECIAL_SKELETONS
     // ==========================================
-case BossState.SPECIAL_SKELETONS:
+    case BossState.SPECIAL_SKELETONS:
 
-    // Invoca os dois esqueletos apenas uma vez
-    if (summoned_enemy_2 == noone && summoned_enemy_3 == noone)
-    {
-        // Posições próximas ao centro da arena
-        var _spawn_x1 = room_width * 0.35;
-        var _spawn_x2 = room_width * 0.65;
+        // Invoca os dois esqueletos apenas uma vez
+        if (summoned_enemy_2 == noone && summoned_enemy_3 == noone)
+        {
+            summoned_enemy_2 = instance_create_layer(room_width * 0.35, 200, layer, obj_esqueleto);
+            summoned_enemy_3 = instance_create_layer(room_width * 0.65, 200, layer, obj_esqueleto);
+        }
+        // Aguarda os dois serem derrotados
+        else if (!instance_exists(summoned_enemy_2) && !instance_exists(summoned_enemy_3))
+        {
+            state = BossState.SPECIAL_DESCENDING;
+        }
 
-        // Invoca os esqueletos
-        summoned_enemy_2 = instance_create_layer(
-            _spawn_x1,
-            200,
-            layer,
-            obj_esqueleto
-        );
+        break;
 
-        summoned_enemy_3 = instance_create_layer(
-            _spawn_x2,
-            200,
-            layer,
-            obj_esqueleto
-        );
-    }
-    else if (
-        !instance_exists(summoned_enemy_2) &&
-        !instance_exists(summoned_enemy_3)
-    )
-    {
-        state = BossState.SPECIAL_DESCENDING;
-    }
 
-    break;
-	
-	case BossState.SPECIAL_DESCENDING:
+    // ==========================================
+    // ESTADO: SPECIAL_DESCENDING
+    // ==========================================
+    case BossState.SPECIAL_DESCENDING:
 
-    // Desce em direção à posição original
-    y = min(y + special_fly_speed, special_ground_y);
+        // Desce em direção à posição original
+        y = min(y + special_fly_speed, special_ground_y);
 
-    // Quando chegar ao chão, retoma o combate
-    if (y >= special_ground_y)
-    {
-        y = special_ground_y;
-        state = BossState.IDLE;
+        // Quando chegar ao chão, retoma o combate
+        if (y >= special_ground_y)
+        {
+            y = special_ground_y;
+            begin_attack();
+        }
 
-        // Reinicia o ciclo de combate
-        teleport_timer = 150;
-        attack_timer = 30;
-        attack_phase = 0;
-    }
-
-    break;
+        break;
 }
 
 
-// Atualiza os efeitos visuais
+// Atualiza o aviso de ataque e os efeitos visuais
+update_telegraph();
 update_effects();
