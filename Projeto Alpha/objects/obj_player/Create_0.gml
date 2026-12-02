@@ -1,4 +1,4 @@
- // ============================================================
+// ============================================================
 // obj_player | Create
 // ============================================================
 
@@ -13,15 +13,16 @@ if (global.respawning && global.checkpoint != undefined)
     global.respawning = false;
 }
 
-// Inventário
-if (!variable_global_exists("chave_ossuario"))
-{
-    global.chave_ossuario = false;
+// --- Entrada na fase: clareia a partir do preto (vindo do menu ou de um renascimento) ---
+if (global.fade_in_pending)
+{ 
+    start_fade_in();
+    global.fade_in_pending = false;
 }
 
 // --- Estado atual ---
 state = PlayerState.FREE;
-
+           
 // --- Vida ---
 hp_max = 100;
 hp = hp_max;
@@ -31,11 +32,9 @@ move = 0;
 hspd = 0;
 vspd = 0;
 spd = 3;
-grav = 0.65;
+grav = 0.75;
 jumpspd = -12;
-
-grav_fall = 0.35;   // gravidade na queda (menor = cai mais devagar)
-max_fall = 8;       // velocidade máxima de queda
+grounded = false;            // Atualizado uma vez por frame (ver update_grounded)
 
 // --- Dano ---
 invulnerable = false;
@@ -47,7 +46,6 @@ knockback_friction = 0.85;   // Quanto do empurrão sobra a cada frame
 hurt_lift = -2;              // Pequeno salto ao ser atingido
 hurt_duration = 15;          // Frames sem controle após o dano
 hurt_timer = 0;
-has_hit = false;
 
 // --- Morte ---
 death_screen_delay = 60;     // Frames entre morrer e a tela de morte começar (dura a queda)
@@ -64,12 +62,7 @@ sword_up_x = 0;
 sword_up_y = -36;
 sword_down_x = 0;
 sword_down_y = 22;
-
-// --- Pogo ---
-pogo_speed = -9;
-pogo_active = false;
-pogo_contact_timer = 0;
-pogo_contact_duration = 12;
+pogo_speed = -9;             // Impulso ao acertar um inimigo com o golpe para baixo
 
 // --- Poção de cura ---
 potion_max = 2;              // Cargas máximas
@@ -105,9 +98,22 @@ dash_direction = 1;          // 1 = direita, -1 = esquerda
 // MOVIMENTO E COLISÃO
 // ============================================================
 
+// Chão firme embaixo, ou plataforma de mão única embaixo. A plataforma só vale se
+// o jogador não estiver subindo e se os pés estiverem acima dela (sem isso, subir
+// por ela daria um pulo duplo escondido). Calculado no início do Step.
+update_grounded = function()
+{
+    var _on_solid = place_meeting(x, y + 1, COLLISION_OBJECT);
+    var _on_platform = vspd >= 0
+        && !place_meeting(x, y, par_platform)
+        && place_meeting(x, y + 1, par_platform);
+
+    grounded = _on_solid || _on_platform;
+}
+
 is_on_ground = function()
 {
-    return place_meeting(x, y + 1, COLLISION_OBJECT);
+    return grounded;
 }
 
 // Calcula as velocidades pelo input e move o jogador
@@ -123,29 +129,41 @@ handle_movement = function()
 
 handle_jump = function()
 {
-    if (input.jump_pressed && is_on_ground())
+    if (!input.jump_pressed || !is_on_ground()) return;
+
+    // Baixo + pulo sobre uma plataforma de mão única: atravessa para baixo
+    if (input.down && standing_on_platform_only())
     {
-        vspd = jumpspd;
+        drop_through_platform();
+        return;
     }
 
-    // Não reduz a velocidade durante o impulso do pogo
-    if (vspd < 0 && !input.jump_held && !pogo_active)
-    {
-        vspd = max(vspd, jumpspd / 3);
-    }
+    vspd = jumpspd;
 }
 
+// Está em cima de uma plataforma de mão única (e não de chão firme)?
+standing_on_platform_only = function()
+{
+    return place_meeting(x, y + 1, par_platform) && !place_meeting(x, y + 1, COLLISION_OBJECT);
+}
+
+// Afunda 1 pixel na plataforma: dentro dela ela deixa de contar como chão,
+// a gravidade age e o jogador cai até sair por baixo
+drop_through_platform = function()
+{
+    y += 1;
+    grounded = false;
+}
 
 apply_gravity = function()
 {
     if (!is_on_ground())
     {
-
+        vspd += grav;
     }
 }
 
 // Move o jogador por hspd e vspd, parando nas paredes e no chão
-
 apply_collisions = function()
 {
     // Horizontal
@@ -155,42 +173,32 @@ apply_collisions = function()
         {
             x += sign(hspd);
         }
-
         hspd = 0;
     }
-
     x += hspd;
 
     // Vertical
-    if (vspd < 0)
-    {
-        vspd += grav;
-    }
-    else
-    {
-        vspd += grav_fall;
-    }
-
-    vspd = min(vspd, max_fall);
-
     if (place_meeting(x, y + vspd, COLLISION_OBJECT))
     {
         while (!place_meeting(x, y + sign(vspd), COLLISION_OBJECT))
         {
             y += sign(vspd);
         }
-
         vspd = 0;
     }
-
-    y += vspd;
-
-    // Encerra o pogo quando o jogador começa a descer
-    if (pogo_active && vspd >= 0)
+    else
     {
-        pogo_active = false;
+        // Plataformas de mão única: só param quem cai e entra por cima
+        var _landing = platform_landing_distance(vspd);
+        if (_landing >= 0)
+        {
+            y += _landing;
+            vspd = 0;
+        }
     }
+    y += vspd;
 }
+
 
 // ============================================================
 // ANIMAÇÃO
@@ -237,22 +245,17 @@ get_attack_direction = function()
 }
 
 // Cria a hitbox da espada, posicionada conforme a direção
-
 create_sword = function(_direction)
 {
     var _sword = instance_create_layer(x, y, layer, obj_sword);
     _sword.owner = id;
     _sword.attack_dir = _direction;
 
-    // Aumenta o tamanho de todas as espadas em 25%
-    _sword.image_xscale = 1.25;
-    _sword.image_yscale = 1.25;
-
     switch (_direction)
     {
         case AttackDirection.FORWARD:
             _sword.offset_x = sword_forward_x * image_xscale;
-            _sword.image_xscale *= image_xscale;
+            _sword.image_xscale = image_xscale;
             break;
 
         case AttackDirection.UP:
@@ -267,28 +270,14 @@ create_sword = function(_direction)
             _sword.offset_y = sword_down_y;
             break;
     }
-	// A espada do objeto só aparece nos ataques direcionais
-_sword.visible = (_direction != AttackDirection.FORWARD);
 
     return _sword;
 }
 
 start_melee_attack = function()
 {
-    var _direction = get_attack_direction();
-
-    // Ataque horizontal mantém a animação com espada
-    if (_direction == AttackDirection.FORWARD)
-    {
-        start_attack(spr_attack_player);
-    }
-    else
-    {
-        // Ataques verticais usam o personagem sem a espada antiga
-        start_attack(spr_player);
-    }
-
-    active_sword = create_sword(_direction);
+    start_attack(spr_attack_player); // Provisório: ainda não existe animação para cima/baixo
+    active_sword = create_sword(get_attack_direction());
 }
 
 start_shoot_attack = function()
@@ -311,23 +300,17 @@ cancel_sword = function()
 }
 
 // Chamada pela espada quando ela acerta um inimigo
-on_sword_hit = function(_attack_dir, _gives_mana = true)
+on_sword_hit = function(_attack_dir)
 {
-    if (_gives_mana) gain_mana(mana_gain_on_hit);
+    gain_mana(mana_gain_on_hit);
 
-    // Pogo: impulso vertical ao acertar um inimigo
+    // Pogo: o golpe para baixo faz o jogador quicar
     if (_attack_dir == AttackDirection.DOWN)
     {
         vspd = pogo_speed;
-        pogo_active = true;
-
-        // Evita empurrão horizontal no momento do pogo
-        knockback_x = 0;
-
-        // Proteção temporária contra contato
-        pogo_contact_timer = pogo_contact_duration;
     }
 }
+
 handle_attack_input = function()
 {
     if (input.melee_pressed)
@@ -417,27 +400,13 @@ update_dash_cooldown = function()
 // Dano por contato com inimigo
 handle_contact_damage = function()
 {
-    // Proteção temporária após executar um pogo
-    if (pogo_contact_timer > 0) return;
+    var _enemy = instance_place(x, y, obj_enemy_parent);
 
-    // Lista TODOS os inimigos encostando (instance_place devolve só um)
-    var _touching = ds_list_create();
-    instance_place_list(x, y, obj_enemy_parent, _touching, false);
-
-    for (var _i = 0; _i < ds_list_size(_touching); _i += 1)
+    // Só causa dano se existir um inimigo e ele puder ferir o jogador
+    if (_enemy != noone && _enemy.can_damage_player())
     {
-        var _enemy = _touching[| _i];
-
-        // O primeiro que puder ferir causa o dano
-        if (_enemy.can_damage_player())
-        {
-            take_damage(_enemy.damage, _enemy.x);
-            break;
-        }
+        take_damage(_enemy.damage, _enemy.x);
     }
-
-    // A lista precisa ser destruída para não vazar memória
-    ds_list_destroy(_touching);
 }
 
 // Aplica dano, empurrão e invencibilidade temporária
@@ -662,6 +631,9 @@ set_checkpoint = function(_altar)
 // encontrou nenhum, ao começo da fase.
 respawn = function()
 {
+    // A tela de morte termina em preto: a próxima sala clareia em vez de cortar seco
+    global.fade_in_pending = true;
+
     if (global.checkpoint != undefined)
     {
         global.respawning = true;

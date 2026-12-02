@@ -5,6 +5,11 @@
 // só este arquivo muda. O resto do jogo usa o struct retornado.
 
 /// @returns {Struct} Estado dos controles neste frame
+
+ // Controles travados (ex.: durante o fade de entrada): tudo zerado,
+    // sem precisar repetir a lista de teclas
+
+
 function input_get()
 {
     return {

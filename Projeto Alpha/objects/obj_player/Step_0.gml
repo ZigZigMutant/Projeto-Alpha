@@ -1,9 +1,9 @@
-
  // ============================================================
- // obj_player | Step
- // ============================================================
+// obj_player | Step
+// ============================================================
 
 input = input_get();
+update_grounded();
 
 // O que fazer depende do estado atual
 switch (state)
@@ -45,38 +45,21 @@ switch (state)
         break;
 }
 
-// Atualizações gerais
 update_dash_cooldown();
 update_mana_feedback();
 update_invulnerability();
 handle_contact_damage();
 check_death();
 
-// Atualiza o tempo de proteção após o pogo
-if (pogo_contact_timer > 0)
-{
-    pogo_contact_timer -= 1;
-}
-
-// ============================================================
-// ATALHOS DE DEBUG
-// ============================================================
-
-// R: reinicia a sala
+// --- ATALHO DE DEBUG: só existe ao rodar pela IDE, não no executável final ---
 if (GM_build_type == "run" && state != PlayerState.DEAD && keyboard_check_pressed(ord("R")))
 {
     room_restart();
 }
 
-// P: restaura poções e mana
+// Debug: recarrega poções e mana sem precisar do altar (P)
 if (GM_build_type == "run" && keyboard_check_pressed(ord("P")))
 {
     restore_potions();
     restore_mana();
-}
-
-// B: vai diretamente para a sala do chefe
-if (GM_build_type == "run" && keyboard_check_pressed(ord("B")))
-{
-    room_goto(RoomBoss);
 }

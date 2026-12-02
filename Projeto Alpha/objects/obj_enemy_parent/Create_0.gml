@@ -1,4 +1,10 @@
- // Todo inimigo herda daqui. No Create do filho, chame event_inherited()
+// ============================================================
+// obj_enemy_parent | Create
+// ============================================================
+// Todo inimigo herda daqui. No Create do filho, chame event_inherited()
+// primeiro e sobrescreva só o que for diferente (valores, sprites e,
+// se precisar de comportamento próprio, os métodos update_*).
+// O Step também é herdado: o filho não precisa de Step próprio.
 
 // --- Vida e estado ---
 hp_max = 1;
@@ -21,7 +27,6 @@ attack_cooldown = 0;
 
 // --- Dano ---
 damage = 0;                // Dano por contato no jogador
-gives_mana = true;         // Golpe nele devolve mana ao jogador?
 hurt_duration = 10;        // Frames de stun ao levar um golpe
 hurt_timer = 0;
 knockback_x = 0;
@@ -35,8 +40,10 @@ sprite_hurt = sprite_index;
 sprite_death = sprite_index;
 
 
-
+// ============================================================
 // CONSULTAS
+// ============================================================
+
 // O player chama isto no dano por contato.
 // Para inimigo atordoado NÃO machucar, use: return state != EnemyState.DEAD && state != EnemyState.HURT;
 can_damage_player = function()
@@ -55,9 +62,13 @@ set_animation = function(_sprite, _speed)
     image_speed = _speed;
 }
 
+
+// ============================================================
 // RECEBER GOLPE
+// ============================================================
+
 // Devolve true se o golpe foi aplicado e false se foi ignorado.
-// _source_x é opcional: sem ele, não há empurrão
+// _source_x é opcional: sem ele, não há empurrão (ex.: projéteis).
 take_hit = function(_amount, _source_x = undefined)
 {
     // Inimigo já morrendo não recebe mais golpes
@@ -88,7 +99,10 @@ take_hit = function(_amount, _source_x = undefined)
 }
 
 
+// ============================================================
 // MOVIMENTO E COLISÃO
+// ============================================================
+
 // Move por hspd parando nas paredes. Devolve true se bateu.
 move_horizontal = function()
 {
@@ -121,6 +135,16 @@ move_vertical = function()
         }
         vspd = 0;
     }
+    else
+    {
+        // Plataformas de mão única: pousa quem cai e entra por cima
+        var _landing = platform_landing_distance(vspd);
+        if (_landing >= 0)
+        {
+            y += _landing;
+            vspd = 0;
+        }
+    }
     y += vspd;
 }
 
@@ -133,7 +157,9 @@ update_knockback_movement = function()
 }
 
 
+// ============================================================
 // COMPORTAMENTO POR ESTADO
+// ============================================================
 
 update_attack_cooldown = function()
 {
@@ -227,7 +253,8 @@ update_hurt = function()
         knockback_x = 0;
         state = EnemyState.CHASE; // update_perception corrige no próximo frame
     }
-}  
+}
+
 // Some quando o último frame da animação de morte termina
 update_dead = function()
 {
