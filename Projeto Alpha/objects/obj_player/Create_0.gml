@@ -1,4 +1,4 @@
-// ============================================================
+ // ============================================================
 // obj_player | Create
 // ============================================================
 
@@ -11,6 +11,12 @@ if (global.respawning && global.checkpoint != undefined)
     x = global.checkpoint.x;
     y = global.checkpoint.y;
     global.respawning = false;
+}
+
+// Inventário
+if (!variable_global_exists("chave_ossuario"))
+{
+    global.chave_ossuario = false;
 }
 
 // --- Estado atual ---

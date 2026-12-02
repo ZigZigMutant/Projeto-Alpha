@@ -16,7 +16,7 @@ function input_get()
         melee_pressed: keyboard_check_pressed(ord("K")),
         shoot_pressed: keyboard_check_pressed(ord("J")),
         dash_pressed:  keyboard_check_pressed(vk_shift),
-        heal_pressed:  keyboard_check_pressed(ord("L")),
+        heal_pressed:  keyboard_check_pressed(ord("F")),
         interact_pressed: keyboard_check_pressed(ord("E")),
 		respawn_pressed: keyboard_check_pressed(ord("R")),
 		

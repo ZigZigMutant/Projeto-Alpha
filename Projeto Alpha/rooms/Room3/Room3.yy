@@ -13,17 +13,20 @@
   "isDnd":false,
   "layers":[
     {"$GMRTileLayer":"","%Name":"Tiles_1","depth":0,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Tiles_1","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":48,"SerialiseWidth":86,"TileCompressedData":[
-          -716,-2147483648,1,84,-85,-2147483648,1,85,-69,-2147483648,-3,45,-13,-2147483648,1,85,-68,-2147483648,
-          -5,45,-12,-2147483648,1,85,-67,-2147483648,-3,45,1,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,
-          45,-2,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,
-          -2,45,-2,51,-3,45,-11,-2147483648,1,85,-2809,-2147483648,
+          -28,-2147483648,2,13,15,-84,-2147483648,2,13,15,-84,-2147483648,2,13,15,-84,-2147483648,2,13,15,-84,
+          -2147483648,2,13,15,-84,-2147483648,2,13,15,-84,-2147483648,2,13,15,-84,-2147483648,2,25,27,-84,-2147483648,
+          1,84,-85,-2147483648,1,85,-69,-2147483648,-3,45,-13,-2147483648,1,85,-68,-2147483648,-5,45,-12,-2147483648,
+          1,85,-67,-2147483648,-3,45,1,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,
+          1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,
+          1,85,-57,-2147483648,-29,2,1,3,-56,-2147483648,-2,16,11,20,16,22,16,16,22,16,22,19,16,19,-3,16,-2,19,
+          -2,16,3,22,16,20,-6,16,1,15,-2636,-2147483648,
         ],"TileDataFormat":1,},"tilesetId":{"name":"TileSet1","path":"tilesets/TileSet1/TileSet1.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
     {"$GMRInstanceLayer":"","%Name":"Instances","depth":100,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
         {"$GMRInstance":"v4","%Name":"inst_6DFCA8AA","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_6DFCA8AA","objectId":{"name":"obj_chao","path":"objects/obj_chao/obj_chao.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":15.0,"scaleY":1.0,"x":0.0,"y":256.0,},
         {"$GMRInstance":"v4","%Name":"inst_7F2797FA","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_7F2797FA","objectId":{"name":"obj_room_exit","path":"objects/obj_room_exit/obj_room_exit.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":9.0,"x":480.0,"y":0.0,},
         {"$GMRInstance":"v4","%Name":"inst_1286E6F8","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_1286E6F8","objectId":{"name":"obj_wall","path":"objects/obj_wall/obj_wall.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":4.0,"x":448.0,"y":0.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":false,"visible":true,},
-    {"$GMRBackgroundLayer":"","%Name":"Background","animationFPS":30.0,"animationSpeedType":0,"colour":4294967295,"depth":200,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"hspeed":0.0,"htiled":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Background","properties":[],"resourceType":"GMRBackgroundLayer","resourceVersion":"2.0","spriteId":{"name":"bkg_catedral","path":"sprites/bkg_catedral/bkg_catedral.yy",},"stretch":false,"userdefinedAnimFPS":false,"userdefinedDepth":false,"visible":true,"vspeed":0.0,"vtiled":false,"x":0,"y":0,},
+    {"$GMRBackgroundLayer":"","%Name":"Background","animationFPS":30.0,"animationSpeedType":0,"colour":4294967295,"depth":200,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"hspeed":0.0,"htiled":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"Background","properties":[],"resourceType":"GMRBackgroundLayer","resourceVersion":"2.0","spriteId":{"name":"bkg_catacumba","path":"sprites/bkg_catacumba/bkg_catacumba.yy",},"stretch":false,"userdefinedAnimFPS":false,"userdefinedDepth":false,"visible":true,"vspeed":0.0,"vtiled":false,"x":0,"y":0,},
   ],
   "name":"Room3",
   "parent":{
