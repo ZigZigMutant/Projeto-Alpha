@@ -19,7 +19,7 @@
           1,85,-67,-2147483648,-3,45,1,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,
           1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,1,85,-67,-2147483648,-2,45,-2,51,-3,45,-11,-2147483648,
           1,85,-57,-2147483648,-29,2,1,3,-56,-2147483648,-2,16,11,20,16,22,16,16,22,16,22,19,16,19,-3,16,-2,19,
-          -2,16,3,22,16,20,-6,16,1,15,-2636,-2147483648,
+          -2,16,3,22,16,20,-6,16,1,15,-859,-2147483648,-2,93,-75,-2147483648,1,93,-9,-2147483648,-2,93,-1688,-2147483648,
         ],"TileDataFormat":1,},"tilesetId":{"name":"TileSet1","path":"tilesets/TileSet1/TileSet1.yy",},"userdefinedDepth":false,"visible":true,"x":0,"y":0,},
     {"$GMRInstanceLayer":"","%Name":"Instances","depth":100,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"instances":[
         {"$GMRInstance":"v4","%Name":"inst_6DFCA8AA","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_6DFCA8AA","objectId":{"name":"obj_chao","path":"objects/obj_chao/obj_chao.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":15.0,"scaleY":1.0,"x":0.0,"y":256.0,},

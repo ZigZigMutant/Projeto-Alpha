@@ -1,4 +1,4 @@
-persistent = true; // Sobrevive à troca de sala
+ persistent = true; // Sobrevive à troca de sala
 
 state = "idle";    // Estados: "idle", "fade_out", "changing", "fade_in"
 alpha = 0;         // 0 = tela normal, 1 = tela totalmente preta

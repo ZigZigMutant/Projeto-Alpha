@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"spr_floresta1",
   "bboxMode":0,
-  "bbox_bottom":947,
+  "bbox_bottom":284,
   "bbox_left":0,
-  "bbox_right":1658,
+  "bbox_right":499,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -12,14 +12,14 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"5d8ecfd5-8648-4deb-8916-45639bd8a367","name":"5d8ecfd5-8648-4deb-8916-45639bd8a367","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1c4cb9a3-1fb3-4578-83a0-7d9851d95e03","name":"1c4cb9a3-1fb3-4578-83a0-7d9851d95e03","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
-  "height":948,
+  "height":285,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"a087a7bd-a7a4-45df-bf68-65dec0d99615","blendMode":0,"displayName":"default","isLocked":false,"name":"a087a7bd-a7a4-45df-bf68-65dec0d99615","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"2033c6ab-8a8a-47e3-9a92-85f1c74e6eae","blendMode":0,"displayName":"default","isLocked":false,"name":"2033c6ab-8a8a-47e3-9a92-85f1c74e6eae","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_floresta1",
   "nineSlice":null,
@@ -69,8 +69,8 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"5d8ecfd5-8648-4deb-8916-45639bd8a367","path":"sprites/spr_floresta1/spr_floresta1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"7a50d9c6-6e68-4856-a8f6-22574dd71397","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1c4cb9a3-1fb3-4578-83a0-7d9851d95e03","path":"sprites/spr_floresta1/spr_floresta1.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"74f5624d-5abd-43ba-8a38-0ddf57689044","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
@@ -86,5 +86,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":1659,
+  "width":500,
 }
