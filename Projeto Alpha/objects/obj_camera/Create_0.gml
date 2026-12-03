@@ -1,4 +1,4 @@
-// Criar câmera
+ // Criar câmera
 cam = camera_create();
 
 // Resolução da câmera

@@ -31,12 +31,6 @@ for (var i = 0; i < obj_player.potion_max; i++)
     draw_sprite(_sprite, 0, flask_x + i * flask_spacing, flask_y);
 }
 
-// ============================================================
-// obj_hud | DRAW  (cole ANTES do draw_set_color(c_white) final)
-// ============================================================
-// Usa flask_x, flask_y e flask_spacing, definidos para as poções:
-// a moldura fica à direita dos frascos, na mesma linha.
-
 var _player = obj_player;
 var _fx = flask_x + _player.potion_max * flask_spacing + 2;   // Canto da moldura
 var _fy = flask_y;

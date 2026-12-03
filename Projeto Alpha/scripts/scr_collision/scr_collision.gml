@@ -1,13 +1,6 @@
-// ============================================================
-// scr_collision | Colisão compartilhada entre jogador e inimigos
-// ============================================================
 
-/// @desc Quantos pixels descer para pousar numa plataforma de mão única neste frame,
-///       ou -1 se não houver pouso. Só conta quem ENTRA na plataforma por cima:
-///       quem sobe, ou já está dentro dela, atravessa. Anda pixel a pixel para
-///       não furar plataformas finas em quedas rápidas.
-///       Roda no escopo de quem chama (usa o x e o y da instância).
-/// @param {Real} _vspd Velocidade vertical da instância neste frame
+// scr_collision | Colisão compartilhada entre jogador e inimigos nas plataformas
+
 function platform_landing_distance(_vspd)
 {
     if (_vspd <= 0) return -1;

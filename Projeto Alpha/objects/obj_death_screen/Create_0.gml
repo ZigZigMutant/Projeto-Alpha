@@ -1,6 +1,3 @@
-// ============================================================
-// obj_death_screen | CREATE
-// ============================================================
 // Criado pelo jogador ao morrer (depth -10000, acima de tudo).
 owner = noone;          // O jogador que morreu (ele preenche isso)
 

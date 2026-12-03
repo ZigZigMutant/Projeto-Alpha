@@ -1,6 +1,3 @@
-  // ============================================================
-// obj_enemy_parent | Step
-// ============================================================
 // Os filhos herdam este Step. Se um filho precisar de Step próprio,
 // ele deve chamar event_inherited() no início.
 

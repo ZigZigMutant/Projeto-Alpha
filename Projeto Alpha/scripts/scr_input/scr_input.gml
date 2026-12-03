@@ -1,8 +1,4 @@
-// ============================================================
 // scr_input | Único lugar do projeto que lê teclado
-// ============================================================
-// Se quiserem trocar as teclas ou adicionar controle (gamepad),
-// só este arquivo muda. O resto do jogo usa o struct retornado.
 
 /// @returns {Struct} Estado dos controles neste frame
 

@@ -1,6 +1,10 @@
 // Herda as variáveis e funções comuns dos inimigos
 event_inherited();
 
+// Inicia a música do boss
+audio_boss = audio_play_sound(snd_boss_music, 1, true);
+
+audio_sound_gain(audio_boss, 0.5, 0);
 // --- Identidade ---
 boss_name = "Necromante";
 

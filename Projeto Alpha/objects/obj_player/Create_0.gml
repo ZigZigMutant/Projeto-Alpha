@@ -1,7 +1,3 @@
-// ============================================================
-// obj_player | Create
-// ============================================================
-
 // --- Entrada (atualizada todo frame no Step) ---
 input = input_get();
 
@@ -98,9 +94,7 @@ dash_cooldown_timer = 0;
 dash_direction = 1;          // 1 = direita, -1 = esquerda
 
 
-// ============================================================
 // MOVIMENTO E COLISÃO
-// ============================================================
 
 // Chão firme embaixo, ou plataforma de mão única embaixo. A plataforma só vale se
 // o jogador não estiver subindo e se os pés estiverem acima dela (sem isso, subir
@@ -203,10 +197,7 @@ apply_collisions = function()
     y += vspd;
 }
 
-
-// ============================================================
 // ANIMAÇÃO
-// ============================================================
 
 update_free_animation = function()
 {
@@ -224,9 +215,7 @@ update_free_animation = function()
 }
 
 
-// ============================================================
 // ATAQUES
-// ============================================================
 
 // Entra no estado de ataque e toca a animação recebida
 start_attack = function(_sprite)
@@ -367,10 +356,8 @@ update_attack_state = function()
     }
 }
 
-
-// ============================================================
 // DASH
-// ============================================================
+
 
 handle_dash_input = function()
 {
@@ -420,9 +407,7 @@ update_dash_cooldown = function()
 }
 
 
-// ============================================================
 // DANO, MORTE E INVENCIBILIDADE
-// ============================================================
 
 // Dano por contato com inimigo
 handle_contact_damage = function()
@@ -539,9 +524,7 @@ show_death_screen = function()
 }
 
 
-// ============================================================
 // POÇÃO DE CURA
-// ============================================================
 
 // Só bebe parado no chão, com carga e sem a vida cheia (evita desperdício)
 can_drink_potion = function()
@@ -608,9 +591,7 @@ restore_potions = function()
 }
 
 
-// ============================================================
 // MANA
-// ============================================================
 
 can_afford_mana = function(_cost)
 {
@@ -650,9 +631,7 @@ update_mana_feedback = function()
 }
 
 
-// ============================================================
 // ALTAR: RESTAURAÇÃO, CHECKPOINT E MEDITAÇÃO
-// ============================================================
 
 // Vida, mana e poções de uma vez (usada no altar)
 restore_all = function()

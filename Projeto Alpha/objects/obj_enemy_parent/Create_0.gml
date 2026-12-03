@@ -1,11 +1,3 @@
-// ============================================================
-// obj_enemy_parent | Create
-// ============================================================
-// Todo inimigo herda daqui. No Create do filho, chame event_inherited()
-// primeiro e sobrescreva só o que for diferente (valores, sprites e,
-// se precisar de comportamento próprio, os métodos update_*).
-// O Step também é herdado: o filho não precisa de Step próprio.
-
 // --- Vida e estado ---
 hp_max = 1;
 hp = hp_max;
@@ -40,10 +32,7 @@ sprite_attack = sprite_index;
 sprite_hurt = sprite_index;
 sprite_death = sprite_index;
 
-
-// ============================================================
 // CONSULTAS
-// ============================================================
 
 // O player chama isto no dano por contato.
 // Para inimigo atordoado NÃO machucar, use: return state != EnemyState.DEAD && state != EnemyState.HURT;
@@ -63,10 +52,7 @@ set_animation = function(_sprite, _speed)
     image_speed = _speed;
 }
 
-
-// ============================================================
 // RECEBER GOLPE
-// ============================================================
 
 // Devolve true se o golpe foi aplicado e false se foi ignorado.
 // _source_x é opcional: sem ele, não há empurrão (ex.: projéteis).
@@ -99,10 +85,7 @@ take_hit = function(_amount, _source_x = undefined)
     return true;
 }
 
-
-// ============================================================
 // MOVIMENTO E COLISÃO
-// ============================================================
 
 // Move por hspd parando nas paredes. Devolve true se bateu.
 move_horizontal = function()
@@ -157,10 +140,7 @@ update_knockback_movement = function()
     move_horizontal();
 }
 
-
-// ============================================================
 // COMPORTAMENTO POR ESTADO
-// ============================================================
 
 update_attack_cooldown = function()
 {
