@@ -9,7 +9,7 @@ gives_mana = false;   // Pogo nas mãos não recarrega mana (evita farmar mana)
 hand_state = HandState.TELEGRAPH;
 telegraph_duration = 60;
 rise_duration = 10;
-active_duration = 90;
+active_duration = 60;
 sink_duration = 15;
 timer = telegraph_duration;
 
@@ -25,4 +25,13 @@ flash_timer = 0;
 can_damage_player = function()
 {
     return false;
+}
+
+// A mão não leva dano nem "morre": serve só de apoio para o pogo (e só quando ativa)
+take_hit = function(_amount, _source_x = undefined)
+{
+    if (hand_state != HandState.ACTIVE) return false;
+
+    flash_timer = 4;
+    return true;
 }

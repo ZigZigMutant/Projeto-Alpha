@@ -271,6 +271,7 @@ switch (state)
 }
 
 
-// Atualiza o aviso de ataque e os efeitos visuais
+// Atualiza o aviso de ataque, a pose e os efeitos visuais
 update_telegraph();
+update_sprite();
 update_effects();

@@ -32,9 +32,10 @@ switch (hand_state)
     // Totalmente levantada: machuca o jogador que estiver na área dela
     case HandState.ACTIVE:
 
-        // Área da mão: da largura do sprite até a altura visível acima do chão
+                // Área que machuca: ignora os 10 px do topo, então encostar de leve ou
+        // pousar com a ponta dos pés bem em cima da mão ainda não dá dano
         var _player = collision_rectangle(
-            x - sprite_width / 2, y - visible_height,
+            x - sprite_width / 2, y - visible_height + 10,
             x + sprite_width / 2, y,
             obj_player, false, true
         );

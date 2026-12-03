@@ -36,8 +36,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spr_boss_placeholder",
-    "path":"sprites/spr_boss_placeholder/spr_boss_placeholder.yy",
+    "name":"spr_boss_idle",
+    "path":"sprites/spr_boss_idle/spr_boss_idle.yy",
   },
   "spriteMaskId":null,
   "visible":true,

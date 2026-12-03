@@ -66,6 +66,7 @@ hands_timer = 0;
 hands_first_x = 48;
 hands_last_x = room_width - 48;
 hands_spacing = 32;
+hands_safe_gap = 8;   // Quantas mãos faltam no vão seguro (8 x 32 = 256 px)
 
 // --- Canalização (janela de vulnerabilidade) ---
 cycles_before_channel = 3;
@@ -171,15 +172,27 @@ fire_shot = function(_shot_index)
 }
 
 
-// Cria uma fileira de mãos cobrindo todo o chão da arena
+// Cria uma fileira de mãos cobrindo o chão da arena, menos um vão seguro sorteado
 spawn_hands = function()
 {
-    for (var _x = hands_first_x; _x <= hands_last_x; _x += hands_spacing)
+    var _hand_count = floor((hands_last_x - hands_first_x) / hands_spacing) + 1;
+
+    // Sorteia onde o vão começa (índice da primeira mão que será pulada)
+    var _gap_start = irandom(_hand_count - hands_safe_gap);
+
+    for (var _i = 0; _i < _hand_count; _i += 1)
     {
-        instance_create_layer(_x, special_ground_y, layer, obj_skeleton_hand);
+        // Mãos dentro do vão não são criadas
+        if (_i >= _gap_start && _i < _gap_start + hands_safe_gap) continue;
+
+        instance_create_layer(
+            hands_first_x + _i * hands_spacing,
+            special_ground_y,
+            layer,
+            obj_skeleton_hand
+        );
     }
 }
-
 
 // Reinicia os tempos e sorteia o próximo ataque e o padrão de tiros
 start_attack_cycle = function()
@@ -272,7 +285,56 @@ update_effects = function()
     }
 }
 
-image_yscale = 1.4;
+
+// A máscara de colisão é sempre a do sprite parado, para as poses não mudarem a hitbox
+mask_index = spr_boss_idle;
+
+// --- Poses ---
+shoot_pose_timer = 0;          // Mantém a pose de tiro por alguns frames depois de atirar
+shoot_pose_sprite = spr_boss_shoot_high;
+
+// Escolhe o sprite certo para o estado atual
+update_sprite = function()
+{
+    if (shoot_pose_timer > 0) shoot_pose_timer -= 1;
+
+    switch (state)
+    {
+        case BossState.APPEARING:
+            // Mostra o frame do "materializar" de acordo com o progresso do fade
+            sprite_index = spr_boss_entrance;
+            image_speed = 0;
+            image_index = clamp(floor((1 - phase_timer / appear_duration) * image_number), 0, image_number - 1);
+            break;
+
+        case BossState.HANDS:
+        case BossState.SPECIAL_ASCENDING:
+        case BossState.SPECIAL_CARNICAL:
+        case BossState.SPECIAL_SKELETONS:
+        case BossState.SPECIAL_DESCENDING:
+            sprite_index = spr_boss_summon;
+            image_speed = 0.1;
+            break;
+
+        case BossState.IDLE:
+            // Avisando o tiro (ou logo depois de atirar): mão na altura do disparo
+            if (is_telegraphing)
+            {
+                var _height = shot_patterns[shot_pattern][attack_phase];
+                shoot_pose_sprite = (_height >= 100) ? spr_boss_shoot_high : spr_boss_shoot_low;
+                shoot_pose_timer = 12;
+            }
+
+            sprite_index = (shoot_pose_timer > 0) ? shoot_pose_sprite : spr_boss_idle;
+            image_speed = 0.1;
+            break;
+
+        default:
+            sprite_index = spr_boss_idle;
+            image_speed = 0.1;
+            break;
+    }
+}
 
 // O primeiro ataque é sempre de projéteis; só sorteia o padrão
 pick_shot_pattern();

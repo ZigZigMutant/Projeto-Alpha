@@ -66,7 +66,7 @@ sword_up_x = 0;
 sword_up_y = -36;
 sword_down_x = 0;
 sword_down_y = 22;
-pogo_speed = -9;             // Impulso ao acertar um inimigo com o golpe para baixo
+pogo_speed = -11;             // Impulso ao acertar um inimigo com o golpe para baixo
 
 // --- Poção de cura ---
 potion_max = 2;              // Cargas máximas
