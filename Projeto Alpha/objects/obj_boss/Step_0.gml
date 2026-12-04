@@ -108,6 +108,7 @@ switch (state)
                 state = BossState.APPEARING;
                 phase_timer = appear_duration;
                 image_alpha = 0;
+                play_sfx(snd_boss_teleport, 0.7);
             }
         }
 
@@ -160,6 +161,9 @@ switch (state)
         face_player();
 
         hands_timer -= 1;
+		
+        // Som das mãos subindo (quando acaba o aviso de 60 frames das mãos)
+        if (hands_timer == hands_cast_duration - 60) play_sfx(snd_hand_rise);
 
         // As mãos cuidam de si mesmas; o chefe só espera e depois some
         if (hands_timer <= 0)

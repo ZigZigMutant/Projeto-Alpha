@@ -75,6 +75,7 @@ take_hit = function(_amount, _source_x = undefined)
     if (hp <= 0)
     {
         state = EnemyState.DEAD;
+		play_sfx(snd_enemy_death);
     }
     else
     {

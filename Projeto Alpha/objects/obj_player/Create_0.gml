@@ -137,6 +137,7 @@ handle_jump = function()
     }
 
     vspd = jumpspd;
+    play_sfx(snd_jump);
 }
 
 // Está em cima de uma plataforma de mão única (e não de chão firme)?
@@ -224,6 +225,7 @@ start_attack = function(_sprite)
     sprite_index = _sprite;
     image_index = 0;
     image_speed = 1;
+    play_sfx(snd_dash);                    
 }
 
 // Lê W/S para decidir a direção do golpe
@@ -290,6 +292,7 @@ start_melee_attack = function()
     }
 
     active_sword = create_sword(_direction);
+	play_sfx(snd_sword_swing);               
 }
 
 start_shoot_attack = function()
@@ -299,6 +302,7 @@ start_shoot_attack = function()
 
     var _bullet = instance_create_layer(x + shoot_offset_x * image_xscale, y, layer, obj_projetil);
     _bullet.way = image_xscale;
+	play_sfx(snd_shoot);
 }
 
 // Remove a espada em andamento (ex.: ao levar dano)
@@ -314,6 +318,7 @@ cancel_sword = function()
 // Chamada pela espada quando ela acerta um inimigo
 on_sword_hit = function(_attack_dir, _gives_mana = true)
 {
+	play_sfx(snd_sword_hit);
     if (_gives_mana) gain_mana(mana_gain_on_hit);
 
     // Pogo: o golpe para baixo faz o jogador quicar
@@ -374,6 +379,7 @@ start_dash = function()
     dash_direction = sign(image_xscale); // Dash para o lado em que o jogador olha
     sprite_index = spr_run_player;       // Provisório, até existir um sprite de dash
     image_speed = 1;
+	play_sfx(snd_dash, 0.7);
 }
 
 update_dash_state = function()
@@ -454,6 +460,7 @@ take_damage = function(_amount, _source_x)
 
     state = PlayerState.HURT;
     hurt_timer = hurt_duration;
+	play_sfx(snd_player_hurt);
 }
 
 // Jogador sem controle: só sofre o empurrão e a gravidade
@@ -491,6 +498,7 @@ check_death = function()
     state = PlayerState.DEAD;
     death_timer = death_screen_delay;
     cancel_sword();
+	play_sfx(snd_player_death, 1, 0);  
 
     sprite_index = spr_death_player;
     image_index = 0;
@@ -582,6 +590,7 @@ finish_drinking = function()
     image_speed = 1;
 
     spawn_heal_effect();
+	play_sfx(snd_heal);
 }
 
 // Chamada pelo altar ao meditar

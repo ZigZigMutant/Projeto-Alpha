@@ -4,7 +4,7 @@ event_inherited();
 // Inicia a música do boss
 audio_boss = audio_play_sound(snd_boss_music, 1, true);
 
-audio_sound_gain(audio_boss, 0.5, 0);
+audio_sound_gain(audio_boss, 0.5, 0);audio_sound_gain(audio_boss, 0.5, 0);
 // --- Identidade ---
 boss_name = "Necromante";
 
@@ -108,6 +108,7 @@ take_hit = function(_amount, _source_x = undefined)
     hp = max(hp - _amount, 0);
     flash_timer = 4;
     hp_trail_delay = 30;
+    play_sfx(snd_boss_hurt);
 
     if (hp <= 0) start_death();
 
@@ -173,6 +174,7 @@ fire_shot = function(_shot_index)
 
     var _shot = instance_create_layer(x + _direction * 32, y - _height, layer, obj_necro_projectile);
     _shot.direction_x = _direction;
+    play_sfx(snd_boss_shot);
 }
 
 
@@ -233,12 +235,15 @@ start_vanish = function()
     attack_cycles += 1;
     state = BossState.HIDDEN;
     phase_timer = teleport_duration;
+
+    play_sfx(snd_boss_teleport);
 }
 
 // Começa a fase de invocação (usada no início da luta e aos 50% de vida)
 start_summon_phase = function()
 {
     state = BossState.SPECIAL_ASCENDING;
+    play_sfx(snd_boss_summon);	
 
     // Zera as invocações anteriores, senão a segunda vez pularia a criação
     summoned_enemy_1 = noone;
@@ -261,8 +266,12 @@ start_death = function()
     state = BossState.DEAD;
     is_telegraphing = false;
     death_timer = death_duration;
-}
 
+    play_sfx(snd_boss_death, 1, 0);
+
+    // A música do chefe some devagar (1,5 s)
+    with (obj_boss_audio) audio_sound_gain(audio_boss, 0, 1500);
+}
 
 // Atualiza a animação de morte
 update_death = function()
@@ -270,9 +279,13 @@ update_death = function()
     death_timer -= 1;
     image_alpha = death_timer / death_duration;
 
-    if (death_timer <= 0) instance_destroy();
+    if (death_timer <= 0)
+    {
+        // Fim do jogo: o chefe caiu
+        instance_create_depth(0, 0, -10000, obj_end_screen);
+        instance_destroy();
+    }
 }
-
 
 // Atualiza os efeitos visuais e a barra de vida
 update_effects = function()
