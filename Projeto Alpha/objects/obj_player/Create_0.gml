@@ -291,6 +291,21 @@ start_melee_attack = function()
         start_attack(spr_player);
     }
 
+// Escolhe o sprite do ataque conforme a direção
+switch (_direction)
+{
+    case AttackDirection.UP:
+        sprite_index = spr_attack_up_player;
+        break;
+    case AttackDirection.DOWN:
+        sprite_index = spr_attack_down_player;
+        break;
+    default:
+        sprite_index = spr_attack_player;
+        break;
+}
+image_index = 0;
+
     active_sword = create_sword(_direction);
 	play_sfx(snd_sword_swing);               
 }
@@ -743,3 +758,6 @@ bless_at_altar = function()
 
 // --- Interface (HUD) ---
 if (!instance_exists(obj_hud)) instance_create_depth(0, 0, -100, obj_hud);
+
+// Mantém a máscara de colisão fixa, independente do sprite de ataque
+mask_index = spr_player;

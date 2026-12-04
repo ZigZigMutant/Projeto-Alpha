@@ -17,6 +17,3 @@ if (_height > 0)
 
     gpu_set_fog(false, c_white, 0, 0);
 }
-
-// DEBUG: mostra a área de colisão da mão quando ela está ativa
-if (hand_state == HandState.ACTIVE) draw_rectangle(bbox_left, bbox_top, bbox_right, bbox_bottom, true);
