@@ -10,7 +10,7 @@
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange?style=flat-square)
 
 
-![Captura de tela do jogo] (docs/Screenshots/Print Projeto Alpha.png)
+![Captura de tela do jogo](docs/Screenshots/print-game.png)
 
 </div>
 
